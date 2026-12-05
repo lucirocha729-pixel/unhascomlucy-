@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'lucirocha729@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['name', 'price', 'durationMinutes', 'active', 'sortOrder', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'price', 'durationMinutes', 'active', 'sortOrder', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && (data.price is int || data.price is float) && data.price >= 0 && data.price <= 50000
+        && (data.durationMinutes is int || data.durationMinutes is float) && data.durationMinutes >= 15 && data.durationMinutes <= 360
+        && data.active is bool
+        && (data.sortOrder is int || data.sortOrder is float) && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBlockedSlot(data) {
+      return data.keys().hasAll(['date', 'fullDay', 'time', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['date', 'fullDay', 'time', 'reason', 'createdAt'])
+        && data.date is string && data.date.size() == 10 && data.date.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.fullDay is bool
+        && data.time is string && data.time.size() <= 5
+        && ((data.fullDay == true && data.time == '') || (data.fullDay == false && data.time.matches('^(09|1[0-7]):(00|30)$')))
+        && data.reason is string && data.reason.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSlotLock(data) {
+      return data.keys().hasAll(['date', 'time', 'appointmentId', 'status', 'createdAt'])
+        && data.keys().hasOnly(['date', 'time', 'appointmentId', 'status', 'createdAt'])
+        && data.date is string && data.date.size() == 10 && data.date.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.time is string && data.time.size() == 5 && data.time.matches('^(09|1[0-7]):(00|30)$')
+        && data.appointmentId is string && isValidId(data.appointmentId)
+        && data.status == 'booked'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll([
+          'clientName', 'clientPhone', 'notes', 'date', 'time',
+          'primarySlotKey', 'slotKeys', 'serviceIds', 'serviceNames',
+          'servicesTotal', 'withTherapy', 'therapyFee', 'totalPrice',
+          'totalDurationMinutes', 'isHomeCare', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'clientName', 'clientPhone', 'notes', 'date', 'time',
+          'primarySlotKey', 'slotKeys', 'serviceIds', 'serviceNames',
+          'servicesTotal', 'withTherapy', 'therapyFee', 'totalPrice',
+          'totalDurationMinutes', 'isHomeCare', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 100
+        && data.clientPhone is string && data.clientPhone.size() >= 8 && data.clientPhone.size() <= 24
+        && data.notes is string && data.notes.size() <= 400
+        && data.date is string && data.date.size() == 10 && data.date.matches('^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && data.time is string && data.time.size() == 5 && data.time.matches('^(09|1[0-7]):(00|30)$')
+        && data.primarySlotKey is string && data.primarySlotKey.size() >= 12 && data.primarySlotKey.size() <= 32 && data.primarySlotKey.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.slotKeys is list && data.slotKeys.size() >= 1 && data.slotKeys.size() <= 16 && data.slotKeys[0] is string && data.slotKeys[0] == data.primarySlotKey
+        && data.serviceIds is list && data.serviceIds.size() >= 1 && data.serviceIds.size() <= 12 && data.serviceIds[0] is string
+        && data.serviceNames is list && data.serviceNames.size() >= 1 && data.serviceNames.size() <= 12 && data.serviceNames[0] is string
+        && (data.servicesTotal is int || data.servicesTotal is float) && data.servicesTotal >= 0 && data.servicesTotal <= 50000
+        && data.withTherapy is bool
+        && (data.therapyFee is int || data.therapyFee is float) && ((data.withTherapy == true && data.therapyFee == 25) || (data.withTherapy == false && data.therapyFee == 0))
+        && (data.totalPrice is int || data.totalPrice is float) && data.totalPrice == data.servicesTotal + data.therapyFee
+        && (data.totalDurationMinutes is int || data.totalDurationMinutes is float) && data.totalDurationMinutes >= 15 && data.totalDurationMinutes <= 480
+        && data.isHomeCare is bool
+        && data.status in ['confirmado', 'concluido', 'cancelado']
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+
+    // Health check document for connection verification
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin registry
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Public catalog of services and prices; managed by Lucy (Admin)
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(serviceId) && isValidService(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'price', 'durationMinutes', 'active', 'sortOrder', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // Blocked dates and 30-min intervals; read publicly (no PII), managed by Admin
+    match /blocked_slots/{blockId} {
+      allow get: if isValidId(blockId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(blockId) && isValidBlockedSlot(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(blockId) && isValidBlockedSlot(incoming()) && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'fullDay', 'time', 'reason']);
+      allow delete: if isAdmin() && isValidId(blockId);
+    }
+
+    // Anonymized slot locks (zero PII): prevents server-side double booking atomically
+    match /slot_locks/{slotKey} {
+      allow get: if isValidId(slotKey);
+      allow list: if true;
+      allow create: if isValidId(slotKey)
+        && isValidSlotLock(incoming())
+        && incoming().createdAt == request.time
+        && slotKey == incoming().date + '_' + incoming().time.replace(':', '')
+        && getAfter(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.date == incoming().date
+        && getAfter(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.slotKeys.hasAny([slotKey]);
+      allow update: if isAdmin() && isValidId(slotKey) && isValidSlotLock(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['appointmentId', 'status']);
+      allow delete: if isAdmin() && isValidId(slotKey);
+    }
+
+    // Private appointments containing client PII: strictly Admin-only reads & updates
+    match /appointments/{appointmentId} {
+      allow get: if isAdmin() && isValidId(appointmentId);
+      allow list: if isAdmin();
+      allow create: if isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().status == 'confirmado'
+        && incoming().primarySlotKey == incoming().date + '_' + incoming().time.replace(':', '')
+        && existsAfter(/databases/$(database)/documents/slot_locks/$(incoming().primarySlotKey));
+      allow update: if isAdmin()
+        && isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['date', 'time', 'primarySlotKey', 'slotKeys', 'isHomeCare', 'notes', 'status', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(appointmentId);
+    }
+  }
+}

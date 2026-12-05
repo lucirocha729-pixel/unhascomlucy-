@@ -1,0 +1,6 @@
+{
+  "name": "Unhas com Lucy",
+  "description": "Beleza, cuidado estético das unhas, reflexologia e spa dos pés com acabamento de luxo e agendamento personalizado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

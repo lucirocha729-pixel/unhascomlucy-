@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "ServiceCatalogItem": {
+      "title": "ServiceCatalogItem",
+      "description": "Serviço oferecido para agendamento com valor e duração configuráveis.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nome do serviço"
+        },
+        "price": {
+          "type": "number",
+          "description": "Valor em reais do serviço"
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Duração em minutos"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Se o serviço está ativo para seleção"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ordem de exibição"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data da última atualização"
+        }
+      },
+      "required": ["name", "price", "durationMinutes", "active", "sortOrder", "updatedAt"]
+    },
+    "BlockedSlot": {
+      "title": "BlockedSlot",
+      "description": "Data ou horário específico bloqueado pela administração.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Data no formato YYYY-MM-DD"
+        },
+        "fullDay": {
+          "type": "boolean",
+          "description": "Verdadeiro se o dia inteiro estiver bloqueado"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5,
+          "description": "Horário HH:MM ou string vazia para dia inteiro"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Motivo opcional do bloqueio"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação do bloqueio"
+        }
+      },
+      "required": ["date", "fullDay", "time", "reason", "createdAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Bloqueio público anonimizado de intervalo de 30 minutos para impedir reservas duplicadas sem expor dados pessoais.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Data do agendamento"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^(09|1[0-7]):(00|30)$",
+          "description": "Intervalo de 30 minutos ocupado"
+        },
+        "appointmentId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID do agendamento vinculado"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["booked"],
+          "description": "Estado do bloqueio de horário"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor"
+        }
+      },
+      "required": ["date", "time", "appointmentId", "status", "createdAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Registro completo do agendamento com dados pessoais da cliente protegidos para leitura apenas pela administradora.",
+      "type": "object",
+      "properties": {
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Nome completo da cliente"
+        },
+        "clientPhone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 24,
+          "description": "Telefone/WhatsApp da cliente"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Observações opcionais"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+          "description": "Data escolhida"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^(09|1[0-7]):(00|30)$",
+          "description": "Horário inicial escolhido"
+        },
+        "primarySlotKey": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Chave primária do primeiro intervalo em slot_locks"
+        },
+        "slotKeys": {
+          "type": "array",
+          "description": "Lista de chaves ocupadas em slot_locks"
+        },
+        "serviceIds": {
+          "type": "array",
+          "description": "IDs dos serviços selecionados"
+        },
+        "serviceNames": {
+          "type": "array",
+          "description": "Nomes dos serviços selecionados"
+        },
+        "servicesTotal": {
+          "type": "number",
+          "description": "Soma dos serviços sem taxa de visita"
+        },
+        "withTherapy": {
+          "type": "boolean",
+          "description": "Se o adicional opcional de terapia foi escolhido"
+        },
+        "therapyFee": {
+          "type": "number",
+          "description": "Valor adicional de terapia (25 ou 0)"
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Soma final sem taxa de visita"
+        },
+        "totalDurationMinutes": {
+          "type": "number",
+          "description": "Duração total estimada em minutos"
+        },
+        "isHomeCare": {
+          "type": "boolean",
+          "description": "Verdadeiro para segundas-feiras (atendimento a domicílio)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmado", "concluido", "cancelado"],
+          "description": "Estado do agendamento"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de atualização"
+        }
+      },
+      "required": [
+        "clientName",
+        "clientPhone",
+        "notes",
+        "date",
+        "time",
+        "primarySlotKey",
+        "slotKeys",
+        "serviceIds",
+        "serviceNames",
+        "servicesTotal",
+        "withTherapy",
+        "therapyFee",
+        "totalPrice",
+        "totalDurationMinutes",
+        "isHomeCare",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Documento de verificação administrativa por UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "E-mail administrativo autorizado"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Papel administrativo"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp de criação"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceCatalogItem" },
+      "description": "Catálogo público de serviços e valores"
+    },
+    "/blocked_slots/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockedSlot" },
+      "description": "Bloqueios de datas e horários definidos pela administração"
+    },
+    "/slot_locks/{slotKey}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "Reservas atômicas de horários sem dados pessoais para impedir duplicidade"
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Agendamentos completos com dados pessoais acessíveis apenas à administração"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Registro de administradoras autorizadas"
+    }
+  }
+}

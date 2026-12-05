@@ -1,0 +1,383 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-obsidian: #060504;
+    --bg-surface: rgba(18, 14, 10, 0.72);
+    --gold-bright: #f5dfa0;
+    --gold-primary: #d4af37;
+    --gold-deep: #9c7422;
+    --text-ivory: #f7f2e8;
+    --text-champagne: #cbb58d;
+    --border-gold: rgba(212, 175, 55, 0.28);
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-obsidian);
+    color: var(--text-ivory);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+/* Luminous metallic gold text shimmer */
+@keyframes goldShimmerFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    #b6892b 0%,
+    #f5dfa0 24%,
+    #d4af37 46%,
+    #fff1c2 56%,
+    #b6892b 78%,
+    #f5dfa0 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmerFlow 7s ease-in-out infinite;
+}
+
+/* Blinking golden typewriter cursor */
+@keyframes cursorBlink {
+  0%, 49% {
+    opacity: 1;
+    box-shadow: 0 0 10px rgba(245, 223, 160, 0.85);
+  }
+  50%, 100% {
+    opacity: 0;
+    box-shadow: none;
+  }
+}
+
+.gold-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.92em;
+  margin-left: 4px;
+  vertical-align: -0.08em;
+  background: linear-gradient(180deg, #fff1c2 0%, #d4af37 100%);
+  animation: cursorBlink 0.95s step-end infinite;
+}
+
+/* Animated button sheen sweep */
+@keyframes buttonSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+.btn-gold-luxury {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f5dfa0 0%, #d4af37 48%, #a67b21 100%);
+  color: #120d06;
+  box-shadow:
+    0 6px 24px rgba(212, 175, 55, 0.28),
+    inset 0 1px 0 rgba(255, 248, 220, 0.65);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold-luxury::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.52) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: buttonSweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.btn-gold-luxury:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 30px rgba(212, 175, 55, 0.42),
+    inset 0 1px 0 rgba(255, 252, 235, 0.8);
+}
+
+.btn-gold-outline {
+  position: relative;
+  overflow: hidden;
+  background: rgba(16, 12, 8, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #f5dfa0;
+  box-shadow: inset 0 1px 0 rgba(245, 223, 160, 0.14);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+
+.btn-gold-outline::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 223, 160, 0.22) 50%,
+    transparent 100%
+  );
+  transform: translateX(-150%) skewX(-22deg);
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-gold-outline:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 223, 160, 0.82);
+  background: rgba(28, 21, 12, 0.88);
+  box-shadow: 0 8px 26px rgba(212, 175, 55, 0.2);
+}
+
+.btn-gold-outline:hover::after {
+  transform: translateX(260%) skewX(-22deg);
+}
+
+/* Luxury glass card with fine gold rim */
+.luxury-card {
+  background: linear-gradient(
+    165deg,
+    rgba(24, 19, 13, 0.78) 0%,
+    rgba(10, 8, 6, 0.9) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  box-shadow:
+    0 18px 40px -22px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(245, 223, 160, 0.1);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(245, 223, 160, 0.56);
+  box-shadow:
+    0 22px 48px -18px rgba(0, 0, 0, 0.95),
+    0 0 28px -8px rgba(212, 175, 55, 0.2),
+    inset 0 1px 0 rgba(245, 223, 160, 0.22);
+}
+
+/* Luminous traveling gold line */
+@keyframes lineLightTravel {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(300%);
+    opacity: 0;
+  }
+}
+
+.gold-line-sweep {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.35) 50%,
+    transparent 100%
+  );
+}
+
+.gold-line-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 242, 194, 0.95) 50%,
+    transparent 100%
+  );
+  animation: lineLightTravel 4.8s ease-in-out infinite;
+}
+
+/* Discreet icon float on hover / gentle ambient */
+@keyframes subtleIconFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.icon-ambient-float {
+  animation: subtleIconFloat 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer-text,
+  .gold-cursor,
+  .btn-gold-luxury::after,
+  .gold-line-sweep::after,
+  .icon-ambient-float {
+    animation: none !important;
+  }
+  .gold-shimmer-text {
+    color: #f5dfa0;
+    background: none;
+  }
+}
+
+/* Exclusive Golden Parchment ("Pergaminho Dourado") — Handcrafted Antique Paper */
+.parchment-paper-wrap {
+  position: relative;
+  color: #2c1e11;
+  filter: drop-shadow(0 28px 64px rgba(0, 0, 0, 0.88))
+    drop-shadow(0 0 36px rgba(212, 175, 55, 0.16));
+}
+
+/* Dedicated deckled antique paper background layer (displaced edges stay on the sheet only, keeping foreground typography razor-sharp) */
+.parchment-sheet-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 6px;
+  background-color: #efe0bf;
+  background-image:
+    /* Top & bottom curl shadow under the golden scroll rods */
+    linear-gradient(
+      180deg,
+      rgba(94, 58, 18, 0.34) 0%,
+      rgba(155, 108, 42, 0.1) 3.5%,
+      transparent 9%,
+      transparent 91%,
+      rgba(155, 108, 42, 0.12) 96.5%,
+      rgba(94, 58, 18, 0.36) 100%
+    ),
+    /* Soft illuminated reading highlight in center */
+    radial-gradient(ellipse at 50% 24%, rgba(255, 251, 239, 0.72) 0%, transparent 58%),
+    radial-gradient(ellipse at 48% 72%, rgba(253, 246, 228, 0.56) 0%, transparent 54%),
+    /* Subtle organic tea/sepia aging spots */
+    radial-gradient(circle at 8% 14%, rgba(164, 114, 48, 0.22) 0%, transparent 24%),
+    radial-gradient(circle at 92% 22%, rgba(152, 102, 38, 0.18) 0%, transparent 22%),
+    radial-gradient(circle at 14% 78%, rgba(168, 116, 48, 0.2) 0%, transparent 26%),
+    radial-gradient(circle at 89% 88%, rgba(146, 94, 34, 0.24) 0%, transparent 25%),
+    radial-gradient(circle at 74% 46%, rgba(189, 141, 66, 0.12) 0%, transparent 18%),
+    /* Main aged ivory-to-parchment gradient */
+    linear-gradient(168deg, #faf1db 0%, #f3e2be 42%, #ecd4a4 78%, #e4c68e 100%);
+  box-shadow:
+    inset 0 0 72px rgba(120, 76, 24, 0.34),
+    inset 0 0 20px rgba(84, 50, 14, 0.3),
+    inset 0 2px 3px rgba(255, 252, 242, 0.65);
+  border: 1px solid rgba(156, 108, 32, 0.62);
+  filter: url(#parchmentDeckleFilter);
+}
+
+/* Fine paper fiber & laid-paper grain overlay */
+.parchment-sheet-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  opacity: 0.42;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(130, 88, 32, 0.03) 0px,
+      rgba(130, 88, 32, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperFibers'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperFibers)' opacity='0.52'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+/* Subtle aged perimeter burnish & subtle crease sheen */
+.parchment-sheet-bg::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 4px;
+  border: 1px dashed rgba(138, 92, 28, 0.22);
+  box-shadow: inset 0 0 36px rgba(132, 86, 26, 0.16);
+}
+
+.parchment-scroll-rod {
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    #fff4cc 0%,
+    #f1d479 22%,
+    #c6962c 54%,
+    #7f5812 82%,
+    #b6892b 100%
+  );
+  border: 1px solid rgba(255, 240, 189, 0.45);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.72),
+    0 3px 6px rgba(72, 44, 10, 0.45),
+    inset 0 2px 3px rgba(255, 253, 238, 0.88),
+    inset 0 -2px 4px rgba(84, 54, 12, 0.6);
+}
+
+.parchment-inner-frame {
+  border: 1.5px solid rgba(176, 126, 36, 0.62);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 224, 0.68),
+    inset 0 0 0 4px rgba(182, 134, 46, 0.14),
+    0 0 0 1px rgba(255, 245, 210, 0.35);
+}
+
+.parchment-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(166, 118, 32, 0.45) 18%,
+    rgba(212, 175, 55, 0.92) 50%,
+    rgba(166, 118, 32, 0.45) 82%,
+    transparent 100%
+  );
+}
